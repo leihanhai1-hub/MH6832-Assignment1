@@ -1,0 +1,99 @@
+{
+  "seed": 20261207,
+  "train_episodes": 12000,
+  "checkpoints": [
+    1,
+    100,
+    500,
+    2000,
+    6000,
+    12000
+  ],
+  "eps1": 0.1,
+  "eps2": 0.25,
+  "eval_episodes": 1000,
+  "m_streak": 3,
+  "v_star": 4.314447474141035,
+  "gaps": {
+    "1": {
+      "Exploring starts": 0.26943324761627796,
+      "eps-greedy (0.10)": 0.2682931952887069,
+      "eps-greedy (0.25)": 0.26128344721715724
+    },
+    "100": {
+      "Exploring starts": 0.09882779827800459,
+      "eps-greedy (0.10)": 0.03483514811918731,
+      "eps-greedy (0.25)": 0.08418616061806272
+    },
+    "500": {
+      "Exploring starts": 0.05996470741223181,
+      "eps-greedy (0.10)": 0.026081267615410297,
+      "eps-greedy (0.25)": 0.043205672707189
+    },
+    "2000": {
+      "Exploring starts": -0.0023862917917334414,
+      "eps-greedy (0.10)": 0.03073557821069617,
+      "eps-greedy (0.25)": 0.05131012576742666
+    },
+    "6000": {
+      "Exploring starts": -0.003683466728578111,
+      "eps-greedy (0.10)": 0.03308838249352064,
+      "eps-greedy (0.25)": 0.05767035704920431
+    },
+    "12000": {
+      "Exploring starts": 0.002724872224793451,
+      "eps-greedy (0.10)": 0.03638333454888443,
+      "eps-greedy (0.25)": 0.05988797912883559
+    }
+  },
+  "greedy_at": {
+    "1": {
+      "Exploring starts": "conservative",
+      "eps-greedy (0.10)": "conservative",
+      "eps-greedy (0.25)": "conservative"
+    },
+    "100": {
+      "Exploring starts": "balanced",
+      "eps-greedy (0.10)": "balanced",
+      "eps-greedy (0.25)": "balanced"
+    },
+    "500": {
+      "Exploring starts": "balanced",
+      "eps-greedy (0.10)": "balanced",
+      "eps-greedy (0.25)": "balanced"
+    },
+    "2000": {
+      "Exploring starts": "balanced",
+      "eps-greedy (0.10)": "balanced",
+      "eps-greedy (0.25)": "balanced"
+    },
+    "6000": {
+      "Exploring starts": "balanced",
+      "eps-greedy (0.10)": "balanced",
+      "eps-greedy (0.25)": "balanced"
+    },
+    "12000": {
+      "Exploring starts": "balanced",
+      "eps-greedy (0.10)": "balanced",
+      "eps-greedy (0.25)": "balanced"
+    }
+  },
+  "table2": {
+    "N": 2000,
+    "exploring_starts": {
+      "value": 4.315969170256699,
+      "terminated": 1803,
+      "low_frac": 1.0,
+      "high_frac": 0.0,
+      "mean_weeks": 121.3616195230172
+    },
+    "eps_greedy": {
+      "eps": 0.1,
+      "value": 4.287119158483356,
+      "terminated": 1918,
+      "low_frac": 0.9812304483837331,
+      "high_frac": 0.018769551616266946,
+      "mean_weeks": 108.17831074035453
+    }
+  }
+}

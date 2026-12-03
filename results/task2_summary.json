@@ -1,0 +1,39 @@
+{
+  "rounds": 2,
+  "v_star_x0": 4.314447474141035,
+  "final_policy": {
+    "conservative": 0,
+    "aggressive": 3,
+    "balanced": 4
+  },
+  "table1": [
+    {
+      "wealth": 35.0,
+      "initial": "conservative",
+      "first_improve": "conservative",
+      "final": "conservative"
+    },
+    {
+      "wealth": 45.0,
+      "initial": "conservative",
+      "first_improve": "balanced",
+      "final": "balanced"
+    },
+    {
+      "wealth": 55.0,
+      "initial": "conservative",
+      "first_improve": "balanced",
+      "final": "balanced"
+    },
+    {
+      "wealth": 65.0,
+      "initial": "conservative",
+      "first_improve": "aggressive",
+      "final": "aggressive"
+    }
+  ],
+  "history": [
+    4.04208632518581,
+    4.314447474141035
+  ]
+}
