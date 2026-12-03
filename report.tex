@@ -1,0 +1,138 @@
+% MH6832 Assignment 1 report. Compile: pdflatex report.tex
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\definecolor{headingblue}{HTML}{174778}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={MH6832 Assignment 1: Portfolio optimization in a binomial market (Report)}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.1}
+\newcommand{\sectiontitle}[1]{\par\addvspace{5pt}{\large\bfseries #1}\par\nobreak}
+\newcommand{\plotresult}[2]{%
+  \par\IfFileExists{#1}{%
+    \begin{center}
+      \includegraphics[width=.82\linewidth,height=.14\textheight,keepaspectratio]{#1}%
+    \end{center}%
+  }{[Insert figure]\enspace}#2\par}
+\begin{document}
+\begin{center}
+  {\large\bfseries [MH6832] Reinforcement Learning for Finance}\par
+  {\Large\bfseries\color{headingblue}Assignment 1: Portfolio optimization in a binomial market}\par
+  Individual assignment report
+\end{center}
+
+\textbf{Full name}\quad LEIHANHAI\hfill
+\textbf{Matriculation number}\quad G2603689A
+
+\sectiontitle{Market and wealth grid}
+The market has $d=10$ stocks with independent weekly binomial returns. Stock $i$
+rises by $r_i^+$ with probability $p_i$ and falls by $r_i^-\in(-1,0)$ otherwise;
+the ten up probabilities are pairwise distinct.
+\begin{gather*}
+(r_i^+)=(0.120,0.100,0.140,0.090,0.110,0.130,0.100,0.150,0.110,0.120)\\
+(r_i^-)=(-0.050,-0.045,-0.055,-0.040,-0.048,-0.052,-0.042,-0.060,-0.046,-0.050)\\
+(p_i)=(0.60,0.54,0.64,0.50,0.58,0.62,0.53,0.66,0.56,0.59).
+\end{gather*}
+The wealth grid is $G=\{30,35,\ldots,65\}$ inside $[L,H)=[30,70)$, with absorbing
+terminal states \textsc{Low} ($Y_\tau<L$) and \textsc{High} ($Y_\tau\ge H$); the
+initial wealth is $x_0=50$. We use CARA utility $U_\alpha(y)=1-e^{-\alpha y}$ with
+$\alpha=0.02$ and weekly discount factor $\gamma=0.85$. The residual cash earns zero
+interest, and a menu action $a$ is feasible at wealth $x$ when its budget $\sum_i a_i\le x$.
+
+The five-menu portfolio set (dollar amounts invested) has the following weekly
+mean and variance of $a\cdot Z$:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Portfolio & Budget & $\mathbb{E}[a\cdot Z]$ & $\operatorname{Var}(a\cdot Z)$\\
+\midrule
+conservative & 10.0 & $+0.2997$ & $0.15981$\\
+defensive    & 27.0 & $+0.9986$ & $0.79907$\\
+growth       & 32.0 & $+1.5896$ & $1.71527$\\
+aggressive   & 36.0 & $+2.0729$ & $3.30086$\\
+balanced     & 45.0 & $+2.6491$ & $3.13188$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The required mean--variance trade-off is satisfied by \emph{aggressive} versus
+\emph{conservative}: both are feasible at $x_0$, yet aggressive has both a higher
+mean ($2.073>0.300$) and a higher variance ($3.301>0.160$). Because the higher-mean
+menus have positive expected weekly P\&L, a run of up weeks pushes wealth upward and
+the \textsc{High} boundary $70$ can be reached from $x_0$ with positive probability.
+
+\sectiontitle{Task 1. Value iteration}
+\plotresult{figures/value_iteration.pdf}{\textbf{Figure 1.} $v_k(x_0)$ versus sweep $k$. Final value at $x_0=4.3144$;\quad selected portfolio: \emph{balanced}.}
+Value iteration starts from $v_0=0$ and applies the Bellman optimal backup to every
+grid state each sweep, keeping terminal values at zero. The stopping tolerance is
+$\eta=10^{-6}$; the algorithm converged in $83$ sweeps with final maximum change
+$9.31\times10^{-7}$.
+
+\sectiontitle{Task 2. Policy iteration}
+\plotresult{figures/policy_iteration.pdf}{\textbf{Figure 2.} $v_{\pi_j}(x_0)$ versus policy round $j$.}
+\textbf{Table 1.} Portfolio choices at selected wealth levels.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Wealth & Initial portfolio & After first improvement & Final portfolio\\
+\midrule
+35 & conservative & conservative & conservative\\
+45 & conservative & balanced & balanced\\
+55 & conservative & balanced & balanced\\
+65 & conservative & aggressive & aggressive\\
+\bottomrule
+\end{tabular}
+\end{center}
+The initial policy selects the first feasible menu (conservative) at every state.
+Policy evaluation solves the known-law Bellman equation by iterative backup to
+tolerance $10^{-9}$; greedy improvement keeps the current portfolio on ties. The
+policy stabilised after $2$ rounds, giving $v^*(x_0)=4.3144$, matching the Task 1
+value within the value-iteration stopping tolerance (difference $\approx2.8\times10^{-6}$,
+attributable to Task 1 stopping early at $\eta$). The only tie-sensitive choices are
+at the high-wealth edge, where aggressive and balanced are close.
+
+\sectiontitle{Task 3. First-visit Monte Carlo control}
+First-visit Monte Carlo control maintains action-value sample means, updated on the
+first visit to each $(s,a)$ with the discounted return from that visit; unvisited
+states retain the previous policy, and ties keep the current action. Three policies
+are learned: exploring starts, and on-policy $\varepsilon$-greedy with
+$\varepsilon=0.10$ and $\varepsilon=0.25$. The random seed is $20261207$; exploring
+starts draw $(X_0,A_0)$ uniformly over every feasible state--action pair, after which
+the current greedy policy is followed. Each policy trains for $12{,}000$ episodes,
+evaluated at checkpoints $1,100,500,2000,6000,12000$ using $1{,}000$ fresh episodes;
+the final policy is tested on $2{,}000$ fresh episodes. An episode exits on reaching
+\textsc{Low}/\textsc{High}, or after $3$ consecutive all-down weeks (every stock
+falls; a safety cap of $400$ steps), so that $\tau<\infty$ almost surely.
+
+\plotresult{figures/exploration_sensitivity.pdf}{\textbf{Figure 3.} Optimality gap $v^*(x_0)-v_{\pi_n}(x_0)$ after $n$ training episodes.}
+At the first checkpoint the greedy action at $x_0$ is \emph{conservative} for all
+three curves; by the last checkpoint it is \emph{balanced} for all three. Exploring
+starts cover every feasible state--action pair directly and reaches the smallest
+final gap ($\approx0.003$). The $\varepsilon=0.10$ policy settles at a larger
+gap ($\approx0.036$), while $\varepsilon=0.25$ keeps randomising away from the greedy
+action and retains the largest steady-state gap ($\approx0.060$). Longer training
+shrinks the gap; beyond a few thousand episodes the curves flatten, with residual
+variance from Monte Carlo sampling.
+
+\textbf{Table 2.} Exit outcomes from $x_0$ ($N=2000$ fresh episodes per final policy).
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Policy & Fraction $Y_\tau<L$ & Fraction $Y_\tau\ge H$ & Mean $\tau$ (weeks)\\
+\midrule
+Greedy after exploring starts & $1.000$ & $0.000$ & $121.4$\\
+$\varepsilon$-greedy ($\varepsilon=0.10$) & $0.981$ & $0.019$ & $108.2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The learned balanced menu carries a high expected return but also substantial
+variance: prolonged losing weeks drive wealth down through the \textsc{Low} boundary,
+so most episodes exit below $L$. The more exploratory $\varepsilon$-greedy policy
+mixes in riskier menus and random actions, raising volatility: it reaches a few
+\textsc{High} exits but terminates earlier on average ($108.2$ versus $121.4$ weeks),
+illustrating the return--volatility trade-off between survival duration and upside.
+
+\sectiontitle{Remark}
+None.
+\end{document}
